@@ -70,7 +70,7 @@ footer p{max-width:82ch;margin:0 0 6px}
 <main class="in">
 <h1 id="h">Loading submissions</h1><p id="sub">&nbsp;</p>
 <dl id="stats"></dl>
-<div id="covbox" hidden><h2>Released by submission number <span class="key"><i style="background:var(--acc)"></i>Accept<i style="background:var(--rej)"></i>Reject<i style="background:var(--pend)"></i>Pending</span></h2>
+<div id="covbox"><h2>Released by submission number <span class="key"><i style="background:var(--acc)"></i>Accept<i style="background:var(--rej)"></i>Reject<i style="background:var(--pend)"></i>Pending</span></h2>
 <div id="cov" role="img" aria-label="Share of papers with a decision, by submission number"></div><div class="axis" id="axis"></div></div>
 <h2>Submissions</h2>
 <div class="tools"><input id="q" type="search" placeholder="Search title, number or OpenReview link" aria-label="Search title, number or OpenReview link" autocomplete="off" spellcheck="false"><div class="seg" id="seg"></div></div>
@@ -90,9 +90,9 @@ let P=[],by=new Map(),meta={},st={started:false,decisions:{}},stKey='',filter='a
 // true: generate test decisions locally. false: use confirmed results from status.json.
 const SIMULATE_DECISIONS = true;
 // Release time setting (KST, UTC+09:00): edit the date and time below.
-const at = new Date('2026-12-17T11:48:00+09:00').getTime();
-// As on the test page, start at the later of the configured time or 20 seconds after loading.
-const start = Math.max(at, Date.now() + 20000);
+const at = new Date('2026-12-17T12:37:00+09:00').getTime();
+// Use the configured timestamp so reloads resume at the elapsed release position.
+const start = at;
 // Sequential display settings: reveal 300 papers by submission number, then 300 more every 5 seconds.
 const RELEASE_BATCH = 300;
 const RELEASE_INTERVAL_MS = 5000;
@@ -115,7 +115,7 @@ function applyRelease(){
 }
 
 const reached=()=>Date.now()>=start;
-const releaseLabel=()=>new Date(start).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Seoul'});
+// The configured release time is intentionally not displayed on the page.
 
 /* Search. Lower case, accents and LaTeX removed. A hyphenated word is indexed both
    split and joined, so "multi-view", "multi view" and "multiview" find each other. */
@@ -161,14 +161,15 @@ function summary(){
     if(k==='a'){a++;b[1]++;T[p.d]=(T[p.d]||0)+1}else if(k==='r'){r++;b[2]++}
     if(p.d&&p.n>top)top=p.n}
   const d=a+r,day=new Date(meta.as_of).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  $('h').textContent=N>0&&d===N?`All ${f(N)} decisions are out`:d?`${f(d)} of ${f(N)} decisions released`:st.started?'Decisions are being released':reached()?'Scheduled decision release time reached':`${f(N)} submissions under review`;
-  $('sub').textContent=d?`Highest submission number released so far: #${top}.`:st.started?'Open your paper on OpenReview to see its decision.':reached()?'Waiting for confirmed decisions from status.json.':`Scheduled decision release: ${releaseLabel()}.`;
+  $('h').textContent=N>0&&d===N?`All ${f(N)} decisions are out`:d?`${f(d)} of ${f(N)} decisions released`:st.started?'Decisions are being released':`${f(N)} submissions under review`;
+  $('sub').textContent=d?`Highest submission number released so far: #${top}.`:st.started?'Open your paper on OpenReview to see its decision.':'';
   document.title=(d?f(d)+' released · ':'')+'ICLR 2027 Decisions';
-  // Sequential display: reveal RELEASE_BATCH papers at the scheduled start, then another batch every RELEASE_INTERVAL_MS, in submission-number order. Pending includes results not yet displayed. This is a display schedule, not the actual publication order. Reloading restarts the schedule.
+  // Sequential display: reveal RELEASE_BATCH papers at the scheduled start, then another batch every RELEASE_INTERVAL_MS, in submission-number order. Pending includes results not yet displayed. This is a display schedule, not the actual publication order. Reloading resumes the schedule based on elapsed time since the configured start.
   $('stats').innerHTML=(d?[['Released',f(d),pct(d,N)+' of '+f(N),''],['Accepted',f(a),Object.keys(T).filter(k=>k!=='Accept').sort((x,y)=>RANK[x]-RANK[y]).map(k=>esc(k)+' '+f(T[k])).join(' · ')||pct(a,d)+' of released','a'],['Rejected',f(r),pct(r,d)+' of released','r'],['Pending',f(N-d),'','']]
     :[['Submitted',f(meta.submitted),'full papers',''],['Under review',f(N),pct(N,meta.submitted)+' of submitted',''],['Withdrawn',f(meta.withdrawn),'',''],['Desk rejected',f(meta.desk_rejected),'','']])
     .map(([t,v,x,c])=>`<div><dt>${t}</dt><dd class="${c}">${v}</dd><dd>${x}</dd></div>`).join('');
-  $('covbox').hidden=!d;
+  // Keep the coverage chart visible before release; zero-height result bars leave the pending background.
+  $('covbox').hidden=false;
   $('cov').innerHTML=Array.from(B,(b,i)=>{b=b||[1,0,0];return `<div title="#${i*BIN+1}–${(i+1)*BIN}: ${b[1]} accepted, ${b[2]} rejected, ${b[0]-b[1]-b[2]} pending"><i style="height:${100*b[1]/b[0]}%"></i><i style="height:${100*b[2]/b[0]}%"></i></div>`}).join('');
   $('axis').innerHTML=[0,.25,.5,.75,1].map(x=>`<span>#${f(Math.max(1,Math.round(x*B.length)*BIN))}</span>`).join('');
   $('note').hidden=SIMULATE_DECISIONS||!!(st.started||st.updated);

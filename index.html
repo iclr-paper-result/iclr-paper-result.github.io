@@ -64,9 +64,17 @@ footer p{max-width:82ch;margin:0 0 6px}
 @media(max-width:760px){thead th.s,td.s{display:none}tbody tr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;padding:11px 0;border-bottom:1px solid var(--rule)}td{border:0;padding:0}td.ti{grid-column:1/-1;order:-1}td.n,td.d,td.o{width:auto;align-self:center}thead{display:none}.none{grid-column:1/-1;padding:20px 0}dl{grid-template-columns:1fr 1fr;border-bottom:0}dl div{border:0;border-bottom:1px solid var(--rule);padding:10px 0}
 .n{width:62px}.s{width:58px}.d{width:108px}td.s small{display:none}td,th button,th span{padding-inline:5px}.key{float:none;display:block}.key i:first-child{margin-left:0}#live{order:3;width:100%}}
 
+#roll{background:light-dark(#f5f7f8,#1c2125);border-bottom:1px solid var(--rule)}
+#roll .in{padding-block:22px}#roll h2{font-size:28px;line-height:1.2;margin:0 0 4px}#roll p{margin:0 0 16px;font-size:16px;max-width:80ch}
+#roll .pv{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,16fr);gap:16px}
+#roll img,#roll iframe{display:block;width:100%;border:0;border-radius:8px}#roll img{height:100%;object-fit:cover;object-position:50% 25%}#roll iframe{aspect-ratio:16/9}
+@media(max-width:600px){#roll .pv{grid-template-columns:minmax(0,1fr)}#roll img{aspect-ratio:1}}
 </style></head><body>
 <header><div class="in"><b>ICLR 2027 Decisions</b><button id="bell" class="main">Alert me when decisions start</button></div></header>
 <div id="note" hidden><div class="in">Decision tracking is not connected yet, so every paper shows as pending. Check OpenReview for the current status.</div></div>
+<section id="roll"><div class="in"><h2>This was a prank</h2>
+<p>Any accept or reject shown on this page earlier was random, not a real ICLR 2027 decision. Check your paper on <a href="https://openreview.net/group?id=ICLR.cc/2027/Conference" target="_blank" rel="noopener">OpenReview</a>.</p>
+<div class="pv"><img src="photo.jpg" alt="Portrait photo"><iframe src="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ" title="Rick Astley, Never Gonna Give You Up (official video)" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe></div></div></section>
 <main class="in">
 <h1 id="h">Loading submissions</h1><p id="sub">&nbsp;</p>
 <dl id="stats"></dl>
@@ -88,7 +96,7 @@ const pct=(a,b)=>b?(100*a/b).toFixed(a===b||!a?0:1)+'%':'–';
 let P=[],by=new Map(),meta={},st={started:false,decisions:{}},stKey='',filter='all',sort='n',dir=1,page=0,ctx=null,was=null,armed=false;
 // TEST MODE: decisions are simulated and are not actual ICLR results.
 // true: generate test decisions locally. false: use confirmed results from status.json.
-const SIMULATE_DECISIONS = true;
+const SIMULATE_DECISIONS = false;
 // Release time setting (KST, UTC+09:00): edit the date and time below.
 const at = new Date('2026-12-17T12:37:00+09:00').getTime();
 // Use the configured timestamp so reloads resume at the elapsed release position.

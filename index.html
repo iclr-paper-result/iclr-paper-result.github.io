@@ -88,7 +88,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pct=(a,b)=>b?(100*a/b).toFixed(a===b||!a?0:1)+'%':'–';
 let P=[],by=new Map(),meta={},st={started:false,decisions:{}},stKey='',filter='all',sort='n',dir=1,page=0,ctx=null,was=null,armed=false;
 // Release time setting (KST, UTC+09:00): edit the date and time below.
-const at = new Date('2026-12-17T11:25:00+09:00').getTime();
+const at = new Date('2026-12-17T11:40:00+09:00').getTime();
 // As on the test page, start at the later of the configured time or 20 seconds after loading.
 const start = Math.max(at, Date.now() + 20000);
 // Sequential display settings: reveal 300 papers by submission number, then 300 more every 5 seconds.

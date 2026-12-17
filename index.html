@@ -63,6 +63,7 @@ footer p{max-width:82ch;margin:0 0 6px}
 [hidden]{display:none!important}
 @media(max-width:760px){thead th.s,td.s{display:none}tbody tr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;padding:11px 0;border-bottom:1px solid var(--rule)}td{border:0;padding:0}td.ti{grid-column:1/-1;order:-1}td.n,td.d,td.o{width:auto;align-self:center}thead{display:none}.none{grid-column:1/-1;padding:20px 0}dl{grid-template-columns:1fr 1fr;border-bottom:0}dl div{border:0;border-bottom:1px solid var(--rule);padding:10px 0}
 .n{width:62px}.s{width:58px}.d{width:108px}td.s small{display:none}td,th button,th span{padding-inline:5px}.key{float:none;display:block}.key i:first-child{margin-left:0}#live{order:3;width:100%}}
+
 </style></head><body>
 <header><div class="in"><b>ICLR 2027 Decisions</b><button id="bell" class="main">Alert me when decisions start</button></div></header>
 <div id="note" hidden><div class="in">Decision tracking is not connected yet, so every paper shows as pending. Check OpenReview for the current status.</div></div>
@@ -85,6 +86,13 @@ const $=i=>document.getElementById(i),SIZE=50,BIN=1000,f=n=>n.toLocaleString('en
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pct=(a,b)=>b?(100*a/b).toFixed(a===b||!a?0:1)+'%':'–';
 let P=[],by=new Map(),meta={},st={started:false,decisions:{}},stKey='',filter='all',sort='n',dir=1,page=0,ctx=null,was=null,armed=false;
+// 발표 시작 시각 설정: 아래 날짜·시간을 변경하세요. +09:00은 한국 시간입니다.
+const at = new Date('2026-12-17T11:35:00+09:00').getTime();
+// 테스트 페이지와 동일: 지정 시각과 페이지 실행 20초 후 중 더 늦은 시각에 시작합니다.
+const start = Math.max(at, Date.now() + 20000);
+let scheduleWasReached=false;
+const reached=()=>Date.now()>=start;
+const releaseLabel=()=>new Date(start).toLocaleString('ko-KR',{dateStyle:'medium',timeStyle:'long',timeZone:'Asia/Seoul'});
 
 /* Search. Lower case, accents and LaTeX removed. A hyphenated word is indexed both
    split and joined, so "multi-view", "multi view" and "multiview" find each other. */
@@ -130,8 +138,8 @@ function summary(){
     if(k==='a'){a++;b[1]++;T[p.d]=(T[p.d]||0)+1}else if(k==='r'){r++;b[2]++}
     if(p.d&&p.n>top)top=p.n}
   const d=a+r,day=new Date(meta.as_of).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
-  $('h').textContent=d===N?`All ${f(N)} decisions are out`:d?`${f(d)} of ${f(N)} decisions released`:st.started?'Decisions are being released':`${f(N)} submissions under review`;
-  $('sub').textContent=d?`Highest submission number released so far: #${top}.`:st.started?'Open your paper on OpenReview to see its decision.':'Decisions are scheduled for December 16, 2026 (Anywhere on Earth).';
+  $('h').textContent=N>0&&d===N?`All ${f(N)} decisions are out`:d?`${f(d)} of ${f(N)} decisions released`:st.started?'Decisions are being released':reached()?'Scheduled decision release time reached':`${f(N)} submissions under review`;
+  $('sub').textContent=d?`Highest submission number released so far: #${top}.`:st.started?'Open your paper on OpenReview to see its decision.':reached()?'Waiting for confirmed decisions from status.json.':`Scheduled decision release: ${releaseLabel()}.`;
   document.title=(d?f(d)+' released · ':'')+'ICLR 2027 Decisions';
   $('stats').innerHTML=(d?[['Released',f(d),pct(d,N)+' of '+f(N),''],['Accepted',f(a),Object.keys(T).filter(k=>k!=='Accept').sort((x,y)=>RANK[x]-RANK[y]).map(k=>esc(k)+' '+f(T[k])).join(' · ')||pct(a,d)+' of released','a'],['Rejected',f(r),pct(r,d)+' of released','r'],['Pending',f(N-d),'','']]
     :[['Submitted',f(meta.submitted),'full papers',''],['Under review',f(N),pct(N,meta.submitted)+' of submitted',''],['Withdrawn',f(meta.withdrawn),'',''],['Desk rejected',f(meta.desk_rejected),'','']])
@@ -143,29 +151,44 @@ function summary(){
   $('src').textContent=`Paper list as of ${day}. Withdrawn and desk-rejected papers are not listed.`+(st.updated?` Decisions updated ${new Date(st.updated).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})}.`:'');
 }
 
-/* Alert. Fires once, when status.json first says decisions have started. */
+/* Alert. Fires once at the configured start time or confirmed decision start, whichever comes first. */
 let hide;const toast=(t,ms=6000)=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(hide);if(ms)hide=setTimeout(()=>$('toast').hidden=true,ms)};
 function chime(n=1){if(ctx)for(let k=0;k<n;k++)[660,880].forEach((h,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+k*.9+i*.18;o.frequency.value=h;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.5)})}
-const out=()=>!!st.started||Object.values(st.decisions||{}).some(l=>l.length);
-function bell(){const b=$('bell');b.className=armed?'on':'main';b.setAttribute('aria-pressed',armed);b.textContent=armed?'Alert on':'Alert me when decisions start';b.hidden=out()}
+const actualOut=()=>!!st.started||Object.values(st.decisions||{}).some(l=>l.length);
+const out=()=>actualOut()||reached();
+function bell(){const b=$('bell');b.className=armed?'on':'main';b.setAttribute('aria-pressed',armed);b.textContent=armed?'Alert on':'Alert at scheduled time or decision start';b.hidden=out()}
 $('bell').onclick=async()=>{
   if(armed){armed=false;bell();toast('Alert turned off.');return}
   armed=true;bell();ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();chime();
   let ok=false;try{ok='Notification'in window&&await Notification.requestPermission()==='granted'}catch{}
-  toast(ok?'We will alert you when decisions start coming out. Keep this tab open.':'We will play a sound here when decisions start coming out. Keep this tab open. Browser notifications are blocked.',9000);
+  if(armed&&!out())toast(ok?'설정한 시각 또는 실제 발표 시작 중 먼저 확인된 시점에 한 번 알립니다. 이 탭을 열어 두세요.':'설정한 시각 또는 실제 발표 시작에 소리로 한 번 알립니다. 브라우저 알림은 허용되지 않았습니다. 이 탭을 열어 두세요.',9000);
 };
 function fire(){
-  toast('ICLR 2027 decisions have started coming out.',0);chime(4);
-  try{if('Notification'in window&&Notification.permission==='granted')new Notification('ICLR 2027',{body:'Decisions have started coming out.',requireInteraction:true})}catch{}
+  const message=actualOut()?'ICLR 2027 decisions have started coming out.':'설정한 ICLR 2027 발표 예정 시각이 되었습니다. 실제 결과는 아직 확인되지 않았습니다.';
+  toast(message,0);chime(4);
+  try{if('Notification'in window&&Notification.permission==='granted')new Notification('ICLR 2027',{body:message,requireInteraction:true})}catch{}
 }
+function observeStart(){
+  const now=out();if(was===false&&now&&armed){fire();armed=false}was=now;
+  bell();
+}
+function checkSchedule(){
+  const now=reached();
+  if(now!==scheduleWasReached){scheduleWasReached=now;if(P.length)summary()}
+  observeStart();
+}
+checkSchedule();
+setInterval(checkSchedule,1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkSchedule()});
+window.addEventListener('focus',checkSchedule);
+
 async function status(){
   try{
     const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
     const t=await r.text();if(t===stKey)return;st=JSON.parse(t);stKey=t;
     for(const p of P)p.d=null;
     for(const[d,L]of Object.entries(st.decisions||{}))for(const n of L){const p=by.get(n);if(p)p.d=d}
-    const now=out();if(was===false&&now&&armed){fire();armed=false}was=now;
-    bell();summary();table();
+    observeStart();summary();table();
   }catch{}
 }
 $('q').oninput=()=>{page=0;table()};

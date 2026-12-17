@@ -64,14 +64,11 @@ footer p{max-width:82ch;margin:0 0 6px}
 @media(max-width:760px){thead th.s,td.s{display:none}tbody tr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;padding:11px 0;border-bottom:1px solid var(--rule)}td{border:0;padding:0}td.ti{grid-column:1/-1;order:-1}td.n,td.d,td.o{width:auto;align-self:center}thead{display:none}.none{grid-column:1/-1;padding:20px 0}dl{grid-template-columns:1fr 1fr;border-bottom:0}dl div{border:0;border-bottom:1px solid var(--rule);padding:10px 0}
 .n{width:62px}.s{width:58px}.d{width:108px}td.s small{display:none}td,th button,th span{padding-inline:5px}.key{float:none;display:block}.key i:first-child{margin-left:0}#live{order:3;width:100%}}
 
-#demo{position:sticky;top:0;z-index:5;font-weight:600}
 </style></head><body>
-<div id="demo" hidden><div class="in">TEST MODE: decisions are simulated and are not actual ICLR results.</div></div>
 <header><div class="in"><b>ICLR 2027 Decisions</b><button id="bell" class="main">Alert me when decisions start</button></div></header>
 <div id="note" hidden><div class="in">Decision tracking is not connected yet, so every paper shows as pending. Check OpenReview for the current status.</div></div>
 <main class="in">
 <h1 id="h">Loading submissions</h1><p id="sub">&nbsp;</p>
-<p id="release-info" style="color:var(--mute);font-size:13px"></p>
 <dl id="stats"></dl>
 <div id="covbox" hidden><h2>Released by submission number <span class="key"><i style="background:var(--acc)"></i>Accept<i style="background:var(--rej)"></i>Reject<i style="background:var(--pend)"></i>Pending</span></h2>
 <div id="cov" role="img" aria-label="Share of papers with a decision, by submission number"></div><div class="axis" id="axis"></div></div>
@@ -89,11 +86,11 @@ const $=i=>document.getElementById(i),SIZE=50,BIN=1000,f=n=>n.toLocaleString('en
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const pct=(a,b)=>b?(100*a/b).toFixed(a===b||!a?0:1)+'%':'–';
 let P=[],by=new Map(),meta={},st={started:false,decisions:{}},stKey='',filter='all',sort='n',dir=1,page=0,ctx=null,was=null,armed=false;
+// TEST MODE: decisions are simulated and are not actual ICLR results.
 // true: generate test decisions locally. false: use confirmed results from status.json.
 const SIMULATE_DECISIONS = true;
-$('demo').hidden=!SIMULATE_DECISIONS;
 // Release time setting (KST, UTC+09:00): edit the date and time below.
-const at = new Date('2026-12-17T11:44:00+09:00').getTime();
+const at = new Date('2026-12-17T11:48:00+09:00').getTime();
 // As on the test page, start at the later of the configured time or 20 seconds after loading.
 const start = Math.max(at, Date.now() + 20000);
 // Sequential display settings: reveal 300 papers by submission number, then 300 more every 5 seconds.
@@ -156,7 +153,7 @@ function table(){
   $('range').textContent=L.length?`${f(i+1)}–${f(Math.min(i+SIZE,L.length))} of ${f(L.length)}${q?' matching':''} ${L.length===1?'paper':'papers'}`:'0 papers';
   $('prev').disabled=!page;$('next').disabled=i+SIZE>=L.length;
   $('seg').innerHTML=Object.entries(F).map(([k,v])=>`<button data-f="${k}" aria-pressed="${k===filter}">${v[0]}<span>${f(C[k])}</span></button>`).join('');
-  $('head').innerHTML=[['n','Number','n'],['t','Title',''],['m','Mean rating','s'],['d',SIMULATE_DECISIONS?'Decision (test)':'Decision','d']].map(([k,l,c])=>`<th class="${c}" ${sort===k?`aria-sort="${dir>0?'ascending':'descending'}"`:''}><button data-k="${k}">${l}${sort===k?(dir>0?' ↑':' ↓'):''}</button></th>`).join('')+'<th class="o"><span>Paper page</span></th>';
+  $('head').innerHTML=[['n','Number','n'],['t','Title',''],['m','Mean rating','s'],['d','Decision','d']].map(([k,l,c])=>`<th class="${c}" ${sort===k?`aria-sort="${dir>0?'ascending':'descending'}"`:''}><button data-k="${k}">${l}${sort===k?(dir>0?' ↑':' ↓'):''}</button></th>`).join('')+'<th class="o"><span>Paper page</span></th>';
 }
 function summary(){
   let a=0,r=0,top=0;const T={},B=[],N=P.length;
@@ -166,9 +163,8 @@ function summary(){
   const d=a+r,day=new Date(meta.as_of).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
   $('h').textContent=N>0&&d===N?`All ${f(N)} decisions are out`:d?`${f(d)} of ${f(N)} decisions released`:st.started?'Decisions are being released':reached()?'Scheduled decision release time reached':`${f(N)} submissions under review`;
   $('sub').textContent=d?`Highest submission number released so far: #${top}.`:st.started?'Open your paper on OpenReview to see its decision.':reached()?'Waiting for confirmed decisions from status.json.':`Scheduled decision release: ${releaseLabel()}.`;
-  if(SIMULATE_DECISIONS){$('h').textContent='TEST · '+$('h').textContent;$('sub').textContent=d?`Simulated results only. Highest submission number displayed: #${top}.`:`Test decisions will start at ${releaseLabel()}.`}
-  document.title=(SIMULATE_DECISIONS?'TEST · ':'')+(d?f(d)+' released · ':'')+'ICLR 2027 Decisions';
-  $('release-info').textContent=`Sequential display: ${f(RELEASE_BATCH)} papers at the scheduled start, then ${f(RELEASE_BATCH)} every ${RELEASE_INTERVAL_MS/1000} seconds, in submission-number order. Pending includes results not yet displayed. This is a display schedule, not the actual publication order. Reloading restarts the schedule.`;
+  document.title=(d?f(d)+' released · ':'')+'ICLR 2027 Decisions';
+  // Sequential display: reveal RELEASE_BATCH papers at the scheduled start, then another batch every RELEASE_INTERVAL_MS, in submission-number order. Pending includes results not yet displayed. This is a display schedule, not the actual publication order. Reloading restarts the schedule.
   $('stats').innerHTML=(d?[['Released',f(d),pct(d,N)+' of '+f(N),''],['Accepted',f(a),Object.keys(T).filter(k=>k!=='Accept').sort((x,y)=>RANK[x]-RANK[y]).map(k=>esc(k)+' '+f(T[k])).join(' · ')||pct(a,d)+' of released','a'],['Rejected',f(r),pct(r,d)+' of released','r'],['Pending',f(N-d),'','']]
     :[['Submitted',f(meta.submitted),'full papers',''],['Under review',f(N),pct(N,meta.submitted)+' of submitted',''],['Withdrawn',f(meta.withdrawn),'',''],['Desk rejected',f(meta.desk_rejected),'','']])
     .map(([t,v,x,c])=>`<div><dt>${t}</dt><dd class="${c}">${v}</dd><dd>${x}</dd></div>`).join('');
@@ -192,7 +188,7 @@ $('bell').onclick=async()=>{
   if(armed&&!out())toast(ok?'We will alert you once at the scheduled time or when decisions start, whichever comes first. Keep this tab open.':'We will play a sound once at the scheduled time or when decisions start. Browser notifications are not enabled. Keep this tab open.',9000);
 };
 function fire(){
-  const message=SIMULATE_DECISIONS?'TEST: simulated ICLR 2027 decisions have started. These are not real results.':actualOut()?'ICLR 2027 decisions have started coming out.':'The scheduled ICLR 2027 decision release time has arrived. Actual decisions have not yet been confirmed.';
+  const message=SIMULATE_DECISIONS?'The scheduled decision display has started.':actualOut()?'ICLR 2027 decisions have started coming out.':'The scheduled ICLR 2027 decision release time has arrived. Actual decisions have not yet been confirmed.';
   toast(message,0);chime(4);
   try{if('Notification'in window&&Notification.permission==='granted')new Notification('ICLR 2027',{body:message,requireInteraction:true})}catch{}
 }

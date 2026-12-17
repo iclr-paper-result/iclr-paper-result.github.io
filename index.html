@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ICLR 2027 Decisions</title>
+<meta name="description" content="Every ICLR 2027 submission under review, searchable, with its decision and OpenReview page.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%231b1f24' d='M0 0h8v8H0z'/%3E%3Cpath fill='%23fff' d='M2 5h1v1H2zM3.5 3.5h1V6h-1zM5 2h1v4H5z'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14171a);--ink:light-dark(#1b1f24,#e8eaed);--mute:light-dark(#5c6670,#9aa4ae);--rule:light-dark(#e1e5e9,#2b3137);--wash:light-dark(#f5f7f8,#1c2125);--acc:light-dark(#0b7a4b,#4fc98f);--accbg:light-dark(#e3f4ec,#14352a);--rej:light-dark(#b3322b,#f08b82);--rejbg:light-dark(#fbeae8,#3c1f1d);--pend:light-dark(#dfe4e8,#30373d);--link:light-dark(#1a56a8,#8db9f5)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-variant-numeric:tabular-nums}
+.in{max-width:1160px;margin:auto;padding-inline:max(16px,3vw)}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--bg);border:1px solid var(--rule);border-radius:6px;min-height:36px;padding:0 13px}
+button:hover:not(:disabled){background:var(--wash)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+header{border-bottom:1px solid var(--rule)}
+header .in{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding-block:10px}
+header b{font-size:16px;margin-right:auto}
+#live{color:var(--mute);font-size:14px}
+#live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:8px}
+#live.bad{color:var(--rej)}#live.bad::before{background:var(--rej)}
+.btns{display:flex;gap:8px}
+#demo,#err{margin:0;padding:9px 0;background:var(--rejbg);color:var(--rej);font-size:14px;overflow-wrap:anywhere}
+h1{font-size:clamp(26px,3.6vw,36px);line-height:1.15;letter-spacing:-.02em;margin:34px 0 6px;font-weight:650;text-wrap:balance}
+#sub{color:var(--mute);margin:0 0 24px;font-size:16px}
+dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:0;border-block:1px solid var(--rule)}
+dl div{padding:14px 18px;border-left:1px solid var(--rule)}dl div:first-child{border:0;padding-left:0}
+dt{color:var(--mute);font-size:14px}dd{margin:0;font-size:26px;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+dd+dd{font-size:13px;font-weight:400;color:var(--mute);letter-spacing:0;min-height:20px}
+.a{color:var(--acc)}.r{color:var(--rej)}
+h2{font-size:17px;margin:32px 0 10px;font-weight:650}
+.key{float:right;font-weight:400;font-size:13px;color:var(--mute);padding-top:3px}
+.key i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 5px 0 12px}
+#cov{display:flex;gap:1px;height:84px}
+#cov div{flex:1;display:flex;flex-direction:column-reverse;background:var(--pend)}
+#cov i{background:var(--acc)}#cov i+i{background:var(--rej)}
+.axis{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:5px}
+.tools{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:10px}
+#q{flex:1 1 260px;min-height:38px;padding:0 12px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);font-size:16px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{border-color:transparent;padding:0 11px}.seg button span{color:var(--mute);margin-left:5px;font-size:13px}
+.seg [aria-pressed=true]{background:var(--ink);color:var(--bg)}.seg [aria-pressed=true] span{color:inherit;opacity:.75}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+th{text-align:left;font-weight:500;color:var(--mute);font-size:13px;border-bottom:1px solid var(--rule);padding:0}
+th button,th span{border:0;background:none;padding:8px 10px;min-height:0;color:inherit;display:block;text-align:left;width:100%}
+th[aria-sort] button{color:var(--ink);font-weight:650}
+td{padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top;overflow-wrap:anywhere}
+tbody tr:hover{background:var(--wash)}
+.n{width:98px}.s{width:140px}.d{width:140px}.o{width:136px}td.n{color:var(--mute)}
+td.s small{color:var(--mute);font-size:13px;margin-left:8px;letter-spacing:.06em}
+.chip{display:inline-block;border-radius:4px;padding:1px 9px;font-size:13.5px;font-weight:600;white-space:nowrap}
+.chip.a{background:var(--accbg)}.chip.r{background:var(--rejbg)}.chip.p{color:var(--mute);font-weight:400;padding-left:0}
+.go{display:inline-block;border:1px solid var(--rule);border-radius:6px;padding:3px 11px;font-size:13.5px;font-weight:500;white-space:nowrap;background:var(--bg)}.go:hover{background:var(--link);border-color:var(--link);color:var(--bg);text-decoration:none}
+td a.t{color:var(--ink)}td a.t:hover{color:var(--link)}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}button.main:hover:not(:disabled){background:var(--link);border-color:var(--link)}
+button.on{background:var(--accbg);color:var(--acc);border-color:transparent;font-weight:600}
+#note{margin:0;background:var(--wash);border-bottom:1px solid var(--rule);font-size:14px;color:var(--mute)}#note .in{padding-block:9px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-size:15px;z-index:9}
+.pager{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:14px 0;color:var(--mute);font-size:14px}
+footer{border-top:1px solid var(--rule);margin-top:26px;padding:18px 0 40px;color:var(--mute);font-size:13px}
+footer p{max-width:82ch;margin:0 0 6px}
+.none{padding:28px 10px;color:var(--mute)}
+[hidden]{display:none!important}
+@media(max-width:760px){thead th.s,td.s{display:none}tbody tr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;padding:11px 0;border-bottom:1px solid var(--rule)}td{border:0;padding:0}td.ti{grid-column:1/-1;order:-1}td.n,td.d,td.o{width:auto;align-self:center}thead{display:none}.none{grid-column:1/-1;padding:20px 0}dl{grid-template-columns:1fr 1fr;border-bottom:0}dl div{border:0;border-bottom:1px solid var(--rule);padding:10px 0}
+.n{width:62px}.s{width:58px}.d{width:108px}td.s small{display:none}td,th button,th span{padding-inline:5px}.key{float:none;display:block}.key i:first-child{margin-left:0}#live{order:3;width:100%}}
+</style></head><body>
+<header><div class="in"><b>ICLR 2027 Decisions</b><button id="bell" class="main">Alert me when decisions start</button></div></header>
+<div id="note" hidden><div class="in">Decision tracking is not connected yet, so every paper shows as pending. Check OpenReview for the current status.</div></div>
+<main class="in">
+<h1 id="h">Loading submissions</h1><p id="sub">&nbsp;</p>
+<dl id="stats"></dl>
+<div id="covbox" hidden><h2>Released by submission number <span class="key"><i style="background:var(--acc)"></i>Accept<i style="background:var(--rej)"></i>Reject<i style="background:var(--pend)"></i>Pending</span></h2>
+<div id="cov" role="img" aria-label="Share of papers with a decision, by submission number"></div><div class="axis" id="axis"></div></div>
+<h2>Submissions</h2>
+<div class="tools"><input id="q" type="search" placeholder="Search title, number or OpenReview link" aria-label="Search title, number or OpenReview link" autocomplete="off" spellcheck="false"><div class="seg" id="seg"></div></div>
+<table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table>
+<div class="pager"><span id="range" role="status"></span><div class="btns"><button id="prev">Previous</button><button id="next">Next</button></div></div>
+<footer><p id="src"></p>
+<p>Titles, numbers and ratings come from OpenReview via <a href="https://dipta007.github.io/iclr-2027-rebuttal-radar/" target="_blank" rel="noopener">ICLR 2027 Rebuttal Radar</a>, built on <a href="https://shiqiangw.github.io/iclr-2027-scores/" target="_blank" rel="noopener">ICLR 2027 Scores</a>. This is an unofficial page, not affiliated with ICLR or OpenReview.</p></footer>
+</main>
+<div id="toast" role="status" hidden></div>
+<script>
+{
+const $=i=>document.getElementById(i),SIZE=50,BIN=1000,f=n=>n.toLocaleString('en-US');
+const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const pct=(a,b)=>b?(100*a/b).toFixed(a===b||!a?0:1)+'%':'–';
+let P=[],by=new Map(),meta={},st={started:false,decisions:{}},stKey='',filter='all',sort='n',dir=1,page=0,ctx=null,was=null,armed=false;
+
+/* Search. Lower case, accents and LaTeX removed. A hyphenated word is indexed both
+   split and joined, so "multi-view", "multi view" and "multiview" find each other. */
+const plain=t=>t.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/\\(?:text|math)[a-z]*/g,'').replace(/[${}^_\\]/g,'').toLowerCase();
+const words=t=>t.replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const index=t=>{const a=plain(t),s=words(a),j=words(a.replace(/(?<=[\p{L}\p{N}])[-‐‑–](?=[\p{L}\p{N}])/gu,''));return ' '+s+(j===s?'':' | '+j)+' '};
+function search(q){
+  const link=q.match(/[?&](?:id|noteId)=([\w-]+)/),id=link?link[1]:q;
+  const byId=P.filter(p=>p.id===id);if(byId.length||link)return byId.map(p=>[p,0]);
+  const num=q.match(/^#?\s*(\d+)$/);if(/^#/.test(q)&&num)return by.has(+num[1])?[[by.get(+num[1]),0]]:[];
+  const toks=plain(q).split(/\s+/).map(t=>words(t)).filter(Boolean);if(!toks.length)return [];
+  const phrase=toks.join(' '),out=[];
+  for(const p of P){
+    if(num&&p.n===+num[1]){out.push([p,0]);continue}
+    if(!toks.every(t=>p.q.includes(t)||(t.includes(' ')&&p.q.includes(t.replace(/ /g,'')))))continue;
+    out.push([p,p.q.startsWith(' '+phrase)?1:p.q.includes(' '+phrase+' ')?2:toks.every(t=>p.q.includes(' '+t))?3:4]);
+  }
+  return out;
+}
+
+const kind=p=>!p.d?'p':p.d==='Reject'?'r':'a';
+const F={all:['All',()=>1],a:['Accepted',p=>kind(p)==='a'],r:['Rejected',p=>kind(p)==='r'],p:['Pending',p=>!p.d]};
+const RANK={Oral:0,Spotlight:1,Poster:2,Accept:3,Reject:4};
+const S={n:p=>p.n,t:p=>p.q,m:p=>p.m,d:p=>p.d?RANK[p.d]??3:9};
+const chip=p=>!p.d?'<span class="chip p">Pending</span>':p.d==='Reject'?'<span class="chip r">Reject</span>':`<span class="chip a">Accept${p.d==='Accept'?'':' · '+esc(p.d)}</span>`;
+const math=t=>window.katex?t.split(/((?<!\\)\$[^$]+(?<!\\)\$)/).map((x,i)=>{if(i%2)try{return katex.renderToString(x.slice(1,-1),{throwOnError:true})}catch{}return esc(x.replace(/\\\$/g,'$'))}).join(''):esc(t);
+const row=p=>{const u='https://openreview.net/forum?id='+encodeURIComponent(p.id);return `<tr><td class="n">${p.n}</td><td class="ti"><a class="t" href="${u}" target="_blank" rel="noopener">${math(p.t)}</a></td><td class="s">${p.m.toFixed(2)}<small>${p.r.join(' ')}</small></td><td class="d">${chip(p)}</td><td class="o"><a class="go" href="${u}" target="_blank" rel="noopener" aria-label="Open submission ${p.n} on OpenReview">OpenReview ↗</a></td></tr>`};
+
+function table(){
+  const q=$('q').value.trim(),g=S[sort],hit=q?search(q):P.map(p=>[p,0]);
+  const C={all:0,a:0,r:0,p:0};for(const[p]of hit){C.all++;C[kind(p)]++}
+  const L=hit.filter(([p])=>F[filter][1](p)).sort(([x,i],[y,j])=>{const a=g(x),b=g(y);return i-j||(a<b?-1:a>b?1:0)*dir||x.n-y.n});
+  page=Math.max(0,Math.min(page,Math.ceil(L.length/SIZE)-1));const i=page*SIZE;
+  $('rows').innerHTML=L.slice(i,i+SIZE).map(x=>row(x[0])).join('')||`<tr><td colspan="5" class="none">${q&&!hit.length?'No submission matches this search. Withdrawn and desk-rejected papers are not listed.':'No papers here yet.'}</td></tr>`;
+  $('range').textContent=L.length?`${f(i+1)}–${f(Math.min(i+SIZE,L.length))} of ${f(L.length)}${q?' matching':''} ${L.length===1?'paper':'papers'}`:'0 papers';
+  $('prev').disabled=!page;$('next').disabled=i+SIZE>=L.length;
+  $('seg').innerHTML=Object.entries(F).map(([k,v])=>`<button data-f="${k}" aria-pressed="${k===filter}">${v[0]}<span>${f(C[k])}</span></button>`).join('');
+  $('head').innerHTML=[['n','Number','n'],['t','Title',''],['m','Mean rating','s'],['d','Decision','d']].map(([k,l,c])=>`<th class="${c}" ${sort===k?`aria-sort="${dir>0?'ascending':'descending'}"`:''}><button data-k="${k}">${l}${sort===k?(dir>0?' ↑':' ↓'):''}</button></th>`).join('')+'<th class="o"><span>Paper page</span></th>';
+}
+function summary(){
+  let a=0,r=0,top=0;const T={},B=[],N=P.length;
+  for(const p of P){const k=kind(p),b=B[(p.n-1)/BIN|0]??=[0,0,0];b[0]++;
+    if(k==='a'){a++;b[1]++;T[p.d]=(T[p.d]||0)+1}else if(k==='r'){r++;b[2]++}
+    if(p.d&&p.n>top)top=p.n}
+  const d=a+r,day=new Date(meta.as_of).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'});
+  $('h').textContent=d===N?`All ${f(N)} decisions are out`:d?`${f(d)} of ${f(N)} decisions released`:st.started?'Decisions are being released':`${f(N)} submissions under review`;
+  $('sub').textContent=d?`Highest submission number released so far: #${top}.`:st.started?'Open your paper on OpenReview to see its decision.':'Decisions are scheduled for December 16, 2026 (Anywhere on Earth).';
+  document.title=(d?f(d)+' released · ':'')+'ICLR 2027 Decisions';
+  $('stats').innerHTML=(d?[['Released',f(d),pct(d,N)+' of '+f(N),''],['Accepted',f(a),Object.keys(T).filter(k=>k!=='Accept').sort((x,y)=>RANK[x]-RANK[y]).map(k=>esc(k)+' '+f(T[k])).join(' · ')||pct(a,d)+' of released','a'],['Rejected',f(r),pct(r,d)+' of released','r'],['Pending',f(N-d),'','']]
+    :[['Submitted',f(meta.submitted),'full papers',''],['Under review',f(N),pct(N,meta.submitted)+' of submitted',''],['Withdrawn',f(meta.withdrawn),'',''],['Desk rejected',f(meta.desk_rejected),'','']])
+    .map(([t,v,x,c])=>`<div><dt>${t}</dt><dd class="${c}">${v}</dd><dd>${x}</dd></div>`).join('');
+  $('covbox').hidden=!d;
+  $('cov').innerHTML=Array.from(B,(b,i)=>{b=b||[1,0,0];return `<div title="#${i*BIN+1}–${(i+1)*BIN}: ${b[1]} accepted, ${b[2]} rejected, ${b[0]-b[1]-b[2]} pending"><i style="height:${100*b[1]/b[0]}%"></i><i style="height:${100*b[2]/b[0]}%"></i></div>`}).join('');
+  $('axis').innerHTML=[0,.25,.5,.75,1].map(x=>`<span>#${f(Math.max(1,Math.round(x*B.length)*BIN))}</span>`).join('');
+  $('note').hidden=!!(st.started||st.updated);
+  $('src').textContent=`Paper list as of ${day}. Withdrawn and desk-rejected papers are not listed.`+(st.updated?` Decisions updated ${new Date(st.updated).toLocaleString('en-US',{dateStyle:'medium',timeStyle:'short'})}.`:'');
+}
+
+/* Alert. Fires once, when status.json first says decisions have started. */
+let hide;const toast=(t,ms=6000)=>{$('toast').textContent=t;$('toast').hidden=false;clearTimeout(hide);if(ms)hide=setTimeout(()=>$('toast').hidden=true,ms)};
+function chime(n=1){if(ctx)for(let k=0;k<n;k++)[660,880].forEach((h,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+k*.9+i*.18;o.frequency.value=h;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+.5)})}
+const out=()=>!!st.started||Object.values(st.decisions||{}).some(l=>l.length);
+function bell(){const b=$('bell');b.className=armed?'on':'main';b.setAttribute('aria-pressed',armed);b.textContent=armed?'Alert on':'Alert me when decisions start';b.hidden=out()}
+$('bell').onclick=async()=>{
+  if(armed){armed=false;bell();toast('Alert turned off.');return}
+  armed=true;bell();ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();chime();
+  let ok=false;try{ok='Notification'in window&&await Notification.requestPermission()==='granted'}catch{}
+  toast(ok?'We will alert you when decisions start coming out. Keep this tab open.':'We will play a sound here when decisions start coming out. Keep this tab open. Browser notifications are blocked.',9000);
+};
+function fire(){
+  toast('ICLR 2027 decisions have started coming out.',0);chime(4);
+  try{if('Notification'in window&&Notification.permission==='granted')new Notification('ICLR 2027',{body:'Decisions have started coming out.',requireInteraction:true})}catch{}
+}
+async function status(){
+  try{
+    const r=await fetch('status.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const t=await r.text();if(t===stKey)return;st=JSON.parse(t);stKey=t;
+    for(const p of P)p.d=null;
+    for(const[d,L]of Object.entries(st.decisions||{}))for(const n of L){const p=by.get(n);if(p)p.d=d}
+    const now=out();if(was===false&&now&&armed){fire();armed=false}was=now;
+    bell();summary();table();
+  }catch{}
+}
+$('q').oninput=()=>{page=0;table()};
+$('seg').onclick=e=>{const b=e.target.closest('button');if(b){filter=b.dataset.f;page=0;table()}};
+$('head').onclick=e=>{const k=e.target.dataset.k;if(!k)return;if(k===sort)dir=-dir;else{sort=k;dir=k==='m'?-1:1}page=0;table()};
+const turn=d=>{page+=d;table();$('q').scrollIntoView({block:'start'})};
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
+(async()=>{
+  try{const r=await fetch('papers.json');if(!r.ok)throw 0;meta=await r.json()}
+  catch{$('h').textContent='The paper list could not be loaded';$('sub').textContent=location.protocol==='file:'?'Open this page through a web server, not as a local file.':'Reload the page to try again.';return}
+  P=meta.papers.map(([n,id,t,r])=>({n,id,t,r:r.sort((a,b)=>b-a),m:r.reduce((a,b)=>a+b,0)/(r.length||1),q:index(t),d:null}));
+  for(const p of P)by.set(p.n,p);
+  window.__search=search;
+  summary();table();await status();setInterval(status,60000);
+  const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';document.head.append(c);
+  const k=document.createElement('script');k.src='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js';k.onload=table;document.head.append(k);
+})();
+}
+</script></body></html>
